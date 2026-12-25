@@ -74,6 +74,8 @@ RumoMail connects directly to Gmail, stores your app password in macOS Keychain 
 
 ## Build
 
+For the experimental Android client, see the [Android build and install guide](android/README.md).
+
 RumoMail uses [Rust](https://www.rust-lang.org/), [GPUI](https://github.com/zed-industries/gpui) and SQLite. On macOS, install Rust with [rustup](https://rustup.rs/) and the Xcode command line tools. Run the following from the repository root.
 
 ```sh
