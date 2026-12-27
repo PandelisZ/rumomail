@@ -6,6 +6,25 @@
     <description>Updates for RumoMail</description>
     <language>en</language>
     <item>
+      <title>Version 0.7.0</title>
+      <pubDate>Sun, 27 Dec 2026 15:07:06 GMT</pubDate>
+      <sparkle:version>197</sparkle:version>
+      <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Use RumoMail on more than one Mac.&lt;/strong&gt; Sign in to rumomail.com in Settings → Sync, and your mail accounts, settings, themes, labels, channels and what you filed in them follow you. It is optional: without it RumoMail works as before.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Your mail and passwords stay off our server.&lt;/strong&gt; Only the setup syncs, never your messages. Each new Mac asks for each account&amp;#x27;s password once.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Set up a new Mac from the first screen.&lt;/strong&gt; The introduction can sign you in, so your accounts are there from the start.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;What is only on one Mac is safe.&lt;/strong&gt; Unsent mail, drafts and channels you filled yourself are not removed by a change made on another computer.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;Install&lt;/h4&gt;
+&lt;p&gt;Download RumoMail-0.7.0.dmg, open it and drag RumoMail to Applications. Requires macOS 13 or later. RumoMail updates itself (Sparkle 2, EdDSA-signed updates).&lt;/p&gt;
+&lt;p&gt;SHA-256:&lt;/p&gt;
+&lt;p&gt;9fa0d7132e41b1b132849fe5715b5ad795ee2be8ec389c1d9d006f998965987a  RumoMail-0.7.0.zip 58a1696e76b912386bf1945c320af1d82da7ddf8c2a8db5e253405c0e125bf56  RumoMail-0.7.0.dmg&lt;/p&gt;</description>
+      <sparkle:fullReleaseNotesLink>https://github.com/PandelisZ/rumomail/releases/tag/v0.7.0</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/PandelisZ/rumomail/releases/download/v0.7.0/RumoMail-0.7.0.zip" length="69088826" type="application/octet-stream" sparkle:edSignature="94TCLgOi9ER9LUYsx9WfXkGetAoLtoJHJUmqtU4FlngpkGx4NFMPTkb6bdXa9xjOnmAkCczJh8DhNOL7CsZWBw==" />
+    </item>
+    <item>
       <title>Version 0.6.3</title>
       <pubDate>Fri, 25 Dec 2026 23:46:52 GMT</pubDate>
       <sparkle:version>191</sparkle:version>
