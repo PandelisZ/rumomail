@@ -690,15 +690,28 @@ pub fn plan_action(
             modify(&mut plan, &rows, LabelDelta::new(&[INBOX], &[]));
         }
         MailAction::Trash { .. } => {
-            let rows = select(&|s| !s.has_label(TRASH));
+            // With both labels, only some of its messages are in Trash and
+            // the rest are still listed in Spam.
+            let rows = select(&|s| !s.has_label(TRASH) || s.has_label(SPAM));
             if !rows.is_empty() {
                 plan.mutations.push(Mutation::TrashThreads {
                     thread_ids: ids_of(&rows),
                 });
                 plan.affected += rows.len();
-                plan.undo.push(MailAction::Untrash {
-                    threads: keys_of(&rows),
-                });
+                // Spam goes back to Spam, never to the Inbox.
+                let (spam, rows): (Vec<&ThreadSummary>, Vec<&ThreadSummary>) =
+                    rows.into_iter().partition(|s| s.has_label(SPAM));
+                if !spam.is_empty() {
+                    plan.undo.push(MailAction::ModifyLabels {
+                        threads: keys_of(&spam),
+                        delta: LabelDelta::new(&[SPAM], &[TRASH]),
+                    });
+                }
+                if !rows.is_empty() {
+                    plan.undo.push(MailAction::Untrash {
+                        threads: keys_of(&rows),
+                    });
+                }
                 // Untrash puts threads in the Inbox; ones that were archived
                 // go back to being archived.
                 let archived: Vec<&ThreadSummary> = rows

@@ -1721,7 +1721,11 @@ fn api(
             ok(mailbox.thread_json(id, "minimal", &[])?)
         }
         ("POST", ["threads", id, "trash"]) => {
-            mailbox.modify_thread(id, &["TRASH".to_owned()], &["INBOX".to_owned()])?;
+            mailbox.modify_thread(
+                id,
+                &["TRASH".to_owned()],
+                &["INBOX".to_owned(), "SPAM".to_owned()],
+            )?;
             ok(mailbox.thread_json(id, "minimal", &[])?)
         }
         ("POST", ["threads", id, "untrash"]) => {

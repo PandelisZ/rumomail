@@ -309,7 +309,7 @@ impl Mutation {
 
     /// The effect on message labels in the local cache, if this mutation is a
     /// label change. Trash and untrash are modelled as label deltas locally:
-    /// trash = +TRASH −INBOX, untrash = −TRASH +INBOX. The mock server
+    /// trash = +TRASH −INBOX −SPAM, untrash = −TRASH +INBOX. The mock server
     /// implements the same rule so tests are deterministic; against real
     /// Gmail the next sync reconciles any difference.
     pub fn label_delta(&self) -> Option<LabelDelta> {
@@ -319,7 +319,7 @@ impl Mutation {
             }
             Mutation::TrashThreads { .. } => Some(LabelDelta::new(
                 &[system_labels::TRASH],
-                &[system_labels::INBOX],
+                &[system_labels::INBOX, system_labels::SPAM],
             )),
             Mutation::UntrashThreads { .. } => Some(LabelDelta::new(
                 &[system_labels::INBOX],
@@ -1181,12 +1181,15 @@ mod tests {
         };
         assert_eq!(
             t.label_delta(),
-            Some(LabelDelta::new(&["TRASH"], &["INBOX"]))
+            Some(LabelDelta::new(&["TRASH"], &["INBOX", "SPAM"]))
         );
         assert_eq!(t.thread_ids(), &[ThreadId::new("t1")]);
         assert!(t.message_ids().is_empty());
         let u = Mutation::UntrashThreads { thread_ids: vec![] };
-        assert_eq!(u.label_delta(), t.label_delta().map(|d| d.inverse()));
+        assert_eq!(
+            u.label_delta(),
+            Some(LabelDelta::new(&["INBOX"], &["TRASH"]))
+        );
         let d = Mutation::SaveDraft {
             draft_id: DraftId::new("local:1"),
         };

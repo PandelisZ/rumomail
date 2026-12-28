@@ -273,6 +273,54 @@ fn trash_untrash_and_spam_move_the_whole_conversation() {
     cache.assert_matches_gmail(&server);
 }
 
+/// Gmail's All Mail does not hold Spam: changes to spam have to look there.
+#[test]
+fn spam_can_be_deleted_marked_read_and_put_back() {
+    let server = MockServer::gmail();
+    let (a, b, thread) = conversation(&server);
+    let client = open(&server);
+    let backend = client.backend.as_ref();
+    let mut cache = Cache::new();
+    cache.initial_sync(backend).unwrap();
+    let threads = std::slice::from_ref(&thread);
+    let places = |id: u64| server.message(id).unwrap().mailboxes;
+    backend
+        .modify_threads(threads, &delta(&[sys::SPAM], &[sys::INBOX]))
+        .unwrap();
+    assert_eq!(places(a), [common::SPAM]);
+
+    backend
+        .modify_threads(threads, &delta(&[], &[sys::UNREAD]))
+        .unwrap();
+    cache.sync(backend).unwrap();
+    assert!(!cache.labels(&mid(a)).contains(sys::UNREAD));
+
+    // One message is in Trash already, the other is still in Spam.
+    backend
+        .modify_messages(&[mid(a)], &delta(&[sys::TRASH], &[]))
+        .unwrap();
+    assert_eq!(
+        (places(a), places(b)),
+        (vec![TRASH.into()], vec![common::SPAM.into()])
+    );
+    backend.trash_threads(threads).unwrap();
+    for id in [a, b] {
+        assert_eq!(places(id), [TRASH]);
+    }
+    cache.sync(backend).unwrap();
+    cache.assert_matches_gmail(&server);
+
+    // Undo.
+    backend
+        .modify_threads(threads, &delta(&[sys::SPAM], &[sys::TRASH]))
+        .unwrap();
+    for id in [a, b] {
+        assert_eq!(places(id), [common::SPAM]);
+    }
+    cache.sync(backend).unwrap();
+    cache.assert_matches_gmail(&server);
+}
+
 fn draft(subject: &str, body: &str, id: &str) -> Vec<u8> {
     format!(
         "From: Ada <ada@gmail.com>\r\nTo: grace@example.com\r\nSubject: {subject}\r\nMessage-ID: {id}\r\nDate: Sat, 19 Dec 2026 10:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{body}\r\n"
