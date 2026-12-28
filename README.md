@@ -67,6 +67,8 @@ RumoMail connects directly to Gmail, stores your app password in macOS Keychain 
 
 **An account is optional too.** Sign in under **Settings → Sync** on each computer and your mail accounts, settings, labels and channels are the same on all of them. Your mail and passwords are never synced: each computer asks for the password of a mail account once.
 
+**Crash reports are yours to send.** If RumoMail crashes, a window shows the details. **Send Crash Report** opens a filled-in public GitHub issue in your browser; nothing is sent until you submit it.
+
 ## Limitations
 
 - **Gmail compatibility.** Sign-in, sync, sending and search have automated coverage against local test servers. We haven’t verified those flows with a live Gmail account for 0.2.1.

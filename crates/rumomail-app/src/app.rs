@@ -116,6 +116,9 @@ pub struct LaunchOptions {
     /// Print the start-up timings (`--startup-trace`); `Some(true)` = quit
     /// afterwards (`--startup-trace=exit`).
     pub startup_trace: Option<bool>,
+    /// Show this crash report instead of the app (`--crash-report`, passed by
+    /// a RumoMail that is going down; see [`crate::crash`]).
+    pub crash_report: Option<PathBuf>,
 }
 
 fn parse_window_size(value: &str) -> Result<(f32, f32), String> {
@@ -187,6 +190,9 @@ impl LaunchOptions {
                 }
                 "--keys" => options.keys = parse_keys(&value("keystrokes")?)?,
                 "--screenshot" => options.screenshot = Some(PathBuf::from(value("a file path")?)),
+                crate::crash::FLAG => {
+                    options.crash_report = Some(PathBuf::from(value("a file path")?))
+                }
                 "--demo-threads" => {
                     let text = value("a number")?;
                     options.demo_threads = Some(
@@ -247,7 +253,16 @@ impl LaunchOptions {
         Some(if self.demo { base.demo() } else { base })
     }
 
-    fn theme_mode(
+    /// Whether a script runs this launch: nobody is there to read a crash
+    /// screen, and the exit status says it.
+    pub fn automated(&self) -> bool {
+        self.screenshot.is_some()
+            || self.perf_report.is_some()
+            || !self.keys.is_empty()
+            || self.startup_trace.is_some()
+    }
+
+    pub(crate) fn theme_mode(
         &self,
         saved: &UiState,
         config: Option<&rumomail_core::config::UiConfig>,
@@ -317,10 +332,7 @@ fn open_backend_with(
             BackendParts::native_with(cfg, events, notifier)
         })?;
         // Automation needs the same canvas every time: the scripted one.
-        let automation = options.screenshot.is_some()
-            || options.perf_report.is_some()
-            || !options.keys.is_empty()
-            || options.startup_trace.is_some();
+        let automation = options.automated();
         backend.demo_canvas =
             integration::canvas::DemoCanvas::from_env(automation, rumomail_core::config::env::var);
         Ok(backend)
@@ -362,16 +374,25 @@ pub fn run(options: LaunchOptions) {
         std::thread::Builder::new()
             .name("rumomail-startup".into())
             .spawn(move || {
-                let saved = state_file.as_deref().map(UiState::load).unwrap_or_default();
-                let backend = open_backend_with(&options, events, notifier).map(Arc::new)?;
-                crate::startup::mark(crate::startup::BACKEND_OPEN);
-                let services = backend.services();
-                crate::startup::prefetch_now(
-                    services.store,
-                    services.service,
-                    crate::ui::thread_list::PAGE_SIZE as u32,
-                );
-                Ok::<_, rumomail_core::Error>((backend, saved))
+                let open = || {
+                    crate::crash::test_crash("startup");
+                    let saved = state_file.as_deref().map(UiState::load).unwrap_or_default();
+                    let backend = open_backend_with(&options, events, notifier).map(Arc::new)?;
+                    crate::startup::mark(crate::startup::BACKEND_OPEN);
+                    let services = backend.services();
+                    crate::startup::prefetch_now(
+                        services.store,
+                        services.service,
+                        crate::ui::thread_list::PAGE_SIZE as u32,
+                    );
+                    Ok::<_, rumomail_core::Error>((backend, saved))
+                };
+                use crate::crash::{Kind, Report, take_panic};
+                match std::panic::catch_unwind(std::panic::AssertUnwindSafe(open)) {
+                    Ok(opened) => opened
+                        .map_err(|error| Box::new(Report::new(Kind::Startup, &error.to_string()))),
+                    Err(_) => Err(Box::new(take_panic(Kind::Startup))),
+                }
             })
             .expect("could not spawn startup thread")
     };
@@ -402,8 +423,9 @@ pub fn run(options: LaunchOptions) {
             .expect("startup thread panicked")
         {
             Ok(ready) => ready,
-            Err(error) => {
-                eprintln!("rumomail: cannot start: {error}");
+            Err(report) => {
+                eprintln!("rumomail: cannot start: {}", report.message);
+                crate::crash::launch(&report);
                 std::process::exit(1);
             }
         };
@@ -423,6 +445,8 @@ pub fn run(options: LaunchOptions) {
             cx,
         );
         crate::startup::mark("init_done");
+        crate::crash::test_crash("panic");
+        crate::crash::test_crash("segv");
         integration::ui::install_core(backend.clone(), cx);
         {
             let reopen = options.clone();
@@ -475,6 +499,10 @@ pub fn run(options: LaunchOptions) {
             }
             Err(error) => {
                 tracing::error!(%error, "could not open the main window");
+                crate::crash::launch(&crate::crash::Report::new(
+                    crate::crash::Kind::Startup,
+                    &format!("could not open the main window: {error:#}"),
+                ));
                 cx.update(|cx| cx.quit());
             }
         })
@@ -794,24 +822,46 @@ fn automate(
         }
         if let Some(path) = screenshot {
             pause(600).await;
-            let result = window
-                .update(cx, |_, window, cx| capture(window, cx))
-                .and_then(|image| image);
-            let outcome = match result {
-                Ok(image) => {
-                    cx.background_spawn(async move { image.save(&path).map(|()| path) })
-                        .await
-                }
-                Err(error) => Err(error),
-            };
-            match outcome {
-                Ok(path) => println!("screenshot written to {}", path.display()),
-                Err(error) => eprintln!("rumomail: screenshot failed: {error:#}"),
-            }
-            cx.update(|cx| cx.quit());
+            save_screenshot(path, window, cx).await;
         }
     })
     .detach();
+}
+
+/// `--screenshot` of a window other than the main one.
+pub(crate) fn screenshot_and_quit(
+    options: &LaunchOptions,
+    window: gpui::AnyWindowHandle,
+    cx: &mut App,
+) {
+    let Some(path) = options.screenshot.clone() else {
+        return;
+    };
+    cx.spawn(async move |cx| {
+        let settled = cx.background_executor().timer(Duration::from_millis(1000));
+        settled.await;
+        save_screenshot(path, window, cx).await;
+    })
+    .detach();
+}
+
+/// Render `window` to a PNG at `path`, then quit.
+async fn save_screenshot(path: PathBuf, window: gpui::AnyWindowHandle, cx: &mut gpui::AsyncApp) {
+    let result = window
+        .update(cx, |_, window, cx| capture(window, cx))
+        .and_then(|image| image);
+    let outcome = match result {
+        Ok(image) => {
+            cx.background_spawn(async move { image.save(&path).map(|()| path) })
+                .await
+        }
+        Err(error) => Err(error),
+    };
+    match outcome {
+        Ok(path) => println!("screenshot written to {}", path.display()),
+        Err(error) => eprintln!("rumomail: screenshot failed: {error:#}"),
+    }
+    cx.update(|cx| cx.quit());
 }
 
 /// `--perf-report` with `RUMOMAIL_PERF_SCENARIO=canvas`: today's briefing
