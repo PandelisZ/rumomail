@@ -3647,7 +3647,7 @@ dependencies = [
 
 [[package]]
 name = "rumomail-core"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-channel",
  "dirs 7.0.0",
@@ -3662,7 +3662,7 @@ dependencies = [
 
 [[package]]
 name = "rumomail-gmail"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-channel",
  "base64",
@@ -3690,7 +3690,7 @@ dependencies = [
 
 [[package]]
 name = "rumomail-imap"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-channel",
  "base64",
@@ -3715,7 +3715,7 @@ dependencies = [
 
 [[package]]
 name = "rumomail-store"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "parking_lot 0.13.0",
  "rumomail-core",
