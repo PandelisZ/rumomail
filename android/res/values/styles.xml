@@ -1,0 +1,10 @@
+<resources>
+    <style name="MailSheet" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#ff995c</item>
+        <item name="android:colorControlActivated">#ff995c</item>
+        <item name="android:textColorHint">#abaebb</item>
+        <item name="android:windowBackground">#20232c</item>
+        <item name="android:windowNoTitle">false</item>
+        <item name="android:buttonStyle">@android:style/Widget.Material.Button.Borderless</item>
+    </style>
+</resources>

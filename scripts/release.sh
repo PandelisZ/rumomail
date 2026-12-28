@@ -155,7 +155,9 @@ if [[ "$CURRENT" == "$VERSION" ]]; then
 elif [[ "$MODE" == "publish" ]]; then
     sed -i '' "/^\[workspace.package\]/,/^\[/s/^version *= *\".*\"/version = \"$VERSION\"/" "$ROOT/Cargo.toml"
     (cd "$ROOT" && cargo update --workspace --offline >/dev/null 2>&1 || cargo update --workspace >/dev/null)
-    git -C "$ROOT" commit -q -m "Release $VERSION" -- Cargo.toml Cargo.lock
+    # The Android client is its own workspace, but locks the shared crates.
+    (cd "$ROOT/android" && cargo update --workspace --offline >/dev/null 2>&1 || cargo update --workspace >/dev/null)
+    git -C "$ROOT" commit -q -m "Release $VERSION" -- Cargo.toml Cargo.lock android/Cargo.lock
     echo "    committed the bump"
 else
     would "set [workspace.package] version = \"$VERSION\" in Cargo.toml, update Cargo.lock, commit \"Release $VERSION\""
