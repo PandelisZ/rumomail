@@ -3586,9 +3586,10 @@ fn a_rule_keeps_its_spacing_inside_the_message_card(cx: &mut TestAppContext) {
 fn every_toolbar_action_is_reachable_at_every_window_size(cx: &mut TestAppContext) {
     let (fixture, cx) = open_with(|_| {}, cx);
     let detail = inbox_details(&fixture.provider).into_iter().next().unwrap();
-    const IDS: [&str; 13] = [
+    const IDS: [&str; 14] = [
         "reader-archive",
         "reader-trash",
+        "reader-spam",
         "reader-unread",
         "reader-star",
         "reader-label",
@@ -3601,9 +3602,10 @@ fn every_toolbar_action_is_reachable_at_every_window_size(cx: &mut TestAppContex
         "reader-sender",
         "reader-print",
     ];
-    const SELECTORS: [&str; 13] = [
+    const SELECTORS: [&str; 14] = [
         "reader-archive-icon",
         "reader-trash-icon",
+        "reader-spam-icon",
         "reader-unread-icon",
         "reader-star-icon",
         "reader-label-icon",

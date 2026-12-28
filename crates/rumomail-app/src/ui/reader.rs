@@ -1165,6 +1165,13 @@ impl Reader {
                         Box::new(Trash),
                     ))
                     .child(button(
+                        "reader-selection-spam",
+                        "Report spam",
+                        IconName::Spam,
+                        "!",
+                        Box::new(crate::keymap::MarkSpam),
+                    ))
+                    .child(button(
                         "reader-selection-read",
                         "Mark read",
                         IconName::MailOpen,
@@ -2327,6 +2334,16 @@ impl Reader {
                     "Move to Trash",
                     "#",
                     Box::new(Trash),
+                ),
+                false,
+            ),
+            (
+                item(
+                    "reader-spam",
+                    IconName::Spam,
+                    "Report spam",
+                    "!",
+                    Box::new(crate::keymap::MarkSpam),
                 ),
                 false,
             ),

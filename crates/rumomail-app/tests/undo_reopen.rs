@@ -73,6 +73,21 @@ fn trash_then_cmd_z_reopens_it(cx: &mut TestAppContext) {
     assert_back_on(&shell, cx, &trashed);
 }
 
+/// `!` reports spam from the list and from the open conversation.
+#[gpui::test]
+fn spam_by_key_then_z_brings_it_back(cx: &mut TestAppContext) {
+    let (shell, _provider, cx) = open_shell(cx);
+    keys(cx, "j j");
+    for open in ["", "enter"] {
+        keys(cx, open);
+        let spam = key_at(&shell, cx, 2);
+        keys(cx, "!");
+        assert_ne!(key_at(&shell, cx, 2), spam, "gone from the Inbox");
+        keys(cx, "z");
+        assert_back_on(&shell, cx, &spam);
+    }
+}
+
 #[gpui::test]
 fn undo_reopens_it_after_the_user_moved_on(cx: &mut TestAppContext) {
     let (shell, _provider, cx) = open_shell(cx);

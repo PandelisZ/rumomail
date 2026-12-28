@@ -1776,6 +1776,11 @@ impl ThreadList {
         vec![
             item("Archive", IconName::Archive, Box::new(Archive)),
             item("Move to Trash", IconName::Trash, Box::new(Trash)),
+            item(
+                "Report Spam",
+                IconName::Spam,
+                Box::new(crate::keymap::MarkSpam),
+            ),
             item("Snooze…", IconName::Clock, Box::new(Snooze)),
             item("Label…", IconName::Tag, Box::new(ApplyLabel)),
             item("Move to…", IconName::MoveTo, Box::new(MoveTo)),
@@ -1842,9 +1847,9 @@ impl ThreadList {
         let items = self.row_menu_items(ix, cx);
         let menu = ContextMenu::build(position, window, cx, move |mut menu| {
             for (n, item) in items.into_iter().enumerate() {
-                // Archive / Trash / Snooze… | labels | state | sender
+                // Archive / Trash / Spam / Snooze… | labels | state | sender
                 // (contact, block, unsubscribe) | link
-                if matches!(n, 3 | 5 | 8 | 11) {
+                if matches!(n, 4 | 6 | 9 | 12) {
                     menu = menu.separator();
                 }
                 menu = menu.item(item);
@@ -2967,6 +2972,12 @@ impl ThreadList {
                                 .small()
                                 .tooltip("Move to Trash", Some(&key("#")))
                                 .action(Box::new(Trash)),
+                        )
+                        .child(
+                            IconButton::new("bulk-spam", IconName::Spam)
+                                .small()
+                                .tooltip("Report spam", Some(&key("!")))
+                                .action(Box::new(crate::keymap::MarkSpam)),
                         )
                         .child(
                             IconButton::new("bulk-read", IconName::MailOpen)
