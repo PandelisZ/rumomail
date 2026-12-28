@@ -29,6 +29,11 @@ fn main() {
         println!("{}", rumomail_app::app::USAGE);
         return;
     }
+    // A crashed RumoMail started this process to show what happened.
+    if let Some(report) = options.crash_report.clone() {
+        rumomail_app::ui::crash_screen::run(options, &report);
+        return;
+    }
     // The update from Romail 0.2.x installs RumoMail as Romail.app: rename
     // it to RumoMail.app and relaunch from there, before anything opens
     // (rumomail_platform::migrate). The demo never moves the bundle.
@@ -43,5 +48,8 @@ fn main() {
         );
         std::process::exit(2);
     }
-    rumomail_app::app::run(options);
+    if !options.automated() {
+        rumomail_app::crash::install();
+    }
+    rumomail_app::crash::guard(|| rumomail_app::app::run(options));
 }

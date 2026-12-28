@@ -33,6 +33,7 @@ pub mod components;
 pub mod composer;
 pub mod contact_menu;
 pub mod contact_sheet;
+pub mod crash_screen;
 pub mod help;
 pub mod learn;
 pub mod onboarding;

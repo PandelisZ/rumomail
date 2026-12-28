@@ -224,6 +224,11 @@ fn v7_backfill(conn: &Connection) -> R<()> {
     if !has_failure {
         conn.execute_batch(crate::schema::V7_ROUND4)?;
     }
+    // The recompute below is today's code, which also reads the user's
+    // identities (v11) and the channel of a thread (v12). Create those
+    // tables, empty, ahead of their own steps, which are idempotent.
+    conn.execute_batch(crate::schema::V11_IDENTITIES)?;
+    conn.execute_batch(crate::schema::V12_CHANNELS)?;
     let hidden = flags::TRASH | flags::SPAM;
     let mut by_account: std::collections::BTreeMap<i64, Vec<String>> = Default::default();
     {

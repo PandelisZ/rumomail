@@ -1105,6 +1105,15 @@ widgets go in `ui/components/`. Panes communicate through **actions**
 | Command palette / Search / Help | actions: go to label (`g l`), manage labels, manage shared labels, new label, new shared label, edit account tag, MCP settings, copy MCP token/config, notification settings, copy last one-time code; account colour/alias in account entries; `label:` completion offering per-account and shared labels; help overlay lists the new keys. |
 | Shell / state / integrator (`app.rs`, `state.rs`, new `integration/*`) | `AppState` gains shared labels, `Arc<dyn McpHost>` impl, MCP server handle, platform handles; the sync-event → one-time-code → clipboard/notch/notification pipeline; notification responses and `rumomail://` links → navigation/outbox; widget snapshot writes; Dock badge; `--mcp` flag; `scripts/bundle.sh`. |
 
+**Crash screen** (`crash.rs`, `ui/crash_screen.rs`; owner shell). A start-up
+error, a panic that ends the app or a fatal signal starts a second process,
+`rumomail --crash-report <file>`, which shows the report. That process reads
+no database, settings or user themes, so it works whatever broke the app.
+"Send Crash Report" opens a filled-in GitHub issue; the app uploads nothing.
+Messages pass through `crash::redact` first. Try it in a debug build with
+`RUMOMAIL_TEST_CRASH=startup|panic|segv`. Automated launches
+(`LaunchOptions::automated`) show no screen.
+
 What exists today: `app.rs`, `keymap.rs`, `theme.rs`, `ui/shell.rs` (sidebar
 and reader are inline placeholders), `ui/thread_list.rs` (placeholder rows,
 real virtualisation and navigation). Owners replace the placeholders; the

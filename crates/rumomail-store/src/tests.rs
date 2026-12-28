@@ -40,6 +40,24 @@ fn file_store() -> (tempfile::TempDir, SqliteStore) {
     (dir, store)
 }
 
+/// Remove everything migrations v8 and later add. A test that rewinds
+/// `user_version` must also take the newer schema away, or a migration that
+/// reads a table from a later version passes here and fails for real users.
+fn drop_schema_after_v7(conn: &rusqlite::Connection) {
+    conn.execute_batch(
+        "DROP TABLE cloud_items;
+         DROP TABLE channel_threads; DROP TABLE channels;
+         DROP TABLE identities;
+         ALTER TABLE messages DROP COLUMN delivered_json;
+         DROP TABLE contact_meta; DROP TABLE contact_tags;
+         DROP TABLE contact_aliases; DROP TABLE contact_hidden;
+         DROP TABLE activity; DROP TABLE learn_suggestions;
+         DROP TABLE learn_rules; DROP TABLE learn_runs;
+         DROP TABLE vip_contacts;",
+    )
+    .unwrap();
+}
+
 fn account(store: &SqliteStore, email: &str) -> AccountId {
     store
         .insert_account(&NewAccount {
@@ -2884,6 +2902,7 @@ fn derived_data_stays_consistent_under_random_operations() {
 mod channels;
 mod crm;
 mod identities;
+mod migrations;
 mod round3;
 mod round4;
 mod tags_and_shared;

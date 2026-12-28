@@ -12,6 +12,7 @@
 
 pub mod app;
 pub mod brand;
+pub mod crash;
 pub mod demo;
 pub mod format;
 pub mod integration;
