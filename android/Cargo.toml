@@ -1,0 +1,37 @@
+[workspace]
+
+[package]
+name = "rumomail-android"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rumomail-core = { path = "../crates/rumomail-core" }
+rumomail-store = { path = "../crates/rumomail-store" }
+rumomail-gmail = { path = "../crates/rumomail-gmail" }
+rumomail-imap = { path = "../crates/rumomail-imap" }
+async-channel = "2"
+serde_json = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+gpui = { version = "=0.3.0", default-features = false }
+jni = "0.22"
+gpui-mobile = { git = "https://github.com/itsbalamurali/gpui-mobile", rev = "a6d4262a4d2b5cb75faf609b9e325e4df08f78c4", default-features = false }
+android-activity = { version = "0.6.1", features = ["native-activity"] }
+android_logger = "0.15"
+log = "0.4"
+
+[profile.dev]
+debug = 0
+
+[dev-dependencies]
+rumomail-imap = { path = "../crates/rumomail-imap", features = ["mock"] }
+tempfile = "3"
+
+# Avoid Vulkan debug object naming, which crashes the API 36 emulator driver.
+[profile.dev.package.wgpu-types]
+debug-assertions = false
