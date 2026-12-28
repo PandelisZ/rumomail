@@ -491,6 +491,7 @@ fn a_v6_database_gains_the_waiting_view_failure_column_and_clean_contacts() {
     // Spam sender counted.
     {
         let conn = rusqlite::Connection::open(&path).unwrap();
+        drop_schema_after_v7(&conn);
         conn.execute_batch(&format!(
             "DELETE FROM thread_labels WHERE label_id = '{w}';
              DELETE FROM label_counts WHERE label_id = '{w}';

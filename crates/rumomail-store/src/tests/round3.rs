@@ -2139,8 +2139,10 @@ fn pruning_to_a_conversation_cap_keeps_the_newest() {
 /// indexes, raw snippets.
 fn downgrade_to_v4(path: &std::path::Path, raw_snippets: &[(&str, &str)]) {
     let conn = rusqlite::Connection::open(path).unwrap();
+    drop_schema_after_v7(&conn);
     conn.execute_batch(
-        "DROP TABLE thread_local; DROP TABLE filters; DROP TABLE vacation;
+        "ALTER TABLE outbox DROP COLUMN failure;
+         DROP TABLE thread_local; DROP TABLE filters; DROP TABLE vacation;
          DROP TABLE blocked_senders;
          ALTER TABLE threads DROP COLUMN sort_date;
          ALTER TABLE threads DROP COLUMN snoozed_until;
