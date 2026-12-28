@@ -2188,7 +2188,7 @@ impl Settings {
                     .px(px(2.))
                     .rounded(radius::FULL)
                     .bg(if on {
-                        theme.accent
+                        theme.accent_fill
                     } else {
                         theme.border_strong
                     })
@@ -2240,7 +2240,7 @@ impl Settings {
                                 .items_center()
                                 .text_size(text::SM)
                                 .when(active, |el| {
-                                    el.bg(theme.accent).text_color(theme.text_on_accent)
+                                    el.bg(theme.accent_fill).text_color(theme.text_on_accent)
                                 })
                                 .when(!active, |el| {
                                     el.text_color(theme.text_muted)
@@ -2665,7 +2665,7 @@ impl Settings {
                         theme.border_strong
                     })
                     .when(*visible, |el| {
-                        el.bg(theme.accent).child(
+                        el.bg(theme.accent_fill).child(
                             Icon::new(IconName::Check)
                                 .size(px(10.))
                                 .color(theme.text_on_accent),

@@ -1530,7 +1530,7 @@ impl CanvasView {
                             .items_center()
                             .justify_center()
                             .cursor_pointer()
-                            .when(checked, |el| el.bg(theme.accent))
+                            .when(checked, |el| el.bg(theme.accent_fill))
                             .when(!checked, |el| {
                                 el.border_1()
                                     .border_color(theme.border_strong)

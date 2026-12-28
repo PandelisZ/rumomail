@@ -758,11 +758,12 @@ impl Theme {
             ..accent
         };
         // As a fill: white text when the hue allows it, dark text otherwise
-        // (yellow, light graphite, bright frost).
+        // (yellow, bright frost). The limit lets the system's pink and red
+        // through: black on those is harsh and unlike the accent elsewhere.
         let dark_ink = grey(0.08, 1.);
         let (accent_fill, text_on_accent) = {
             let darkened = ensure_contrast(system, &[WHITE], 4.5, false);
-            if (system.l - darkened.l) <= 0.16 {
+            if (system.l - darkened.l) <= 0.205 {
                 (darkened, WHITE)
             } else {
                 (ensure_contrast(system, &[dark_ink], 4.5, true), dark_ink)
@@ -1735,6 +1736,16 @@ mod tests {
         assert!(yellow.text_on_accent.l < 0.2, "dark text on a yellow fill");
         let blue = Theme::light();
         assert_eq!(blue.text_on_accent, WHITE);
+        for (name, hex) in [("pink", "#f74f9e"), ("red", "#ff5257")] {
+            for mode in [ThemeMode::Light, ThemeMode::Dark] {
+                let env = ThemeEnv {
+                    accent: hex_color(hex),
+                    ..ThemeEnv::default()
+                };
+                let theme = Theme::build(mode, false, env);
+                assert_eq!(theme.text_on_accent, WHITE, "{name}, dark={}", theme.dark);
+            }
+        }
         // As text the yellow is darkened until it reads on white.
         assert!(contrast_ratio(yellow.accent, yellow.background) >= 4.5);
     }
