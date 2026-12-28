@@ -1672,6 +1672,7 @@ fn a_right_click_opens_the_row_menu_and_choosing_an_item_acts_on_that_row(cx: &m
     for wanted in [
         "Archive",
         "Move to Trash",
+        "Report Spam",
         "Snooze…",
         "Label…",
         "Move to…",

@@ -122,6 +122,7 @@ pub fn menu_bar() -> Vec<MenuSpec> {
                 Separator,
                 item!("Archive", Archive),
                 item!("Move to Trash", Trash),
+                item!("Report Spam", MarkSpam),
                 item!("Mark as Read", MarkRead),
                 item!("Mark as Unread", MarkUnread),
                 item!("Star", ToggleStar),

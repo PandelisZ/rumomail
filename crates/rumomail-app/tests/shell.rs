@@ -1473,6 +1473,7 @@ fn toolbar_badges_apart(width: f32, at_least: usize, cx: &mut TestAppContext) {
     for (id, keys) in [
         ("reader-archive", "e"),
         ("reader-trash", "#"),
+        ("reader-spam", "!"),
         ("reader-unread", "shift-u"),
         ("reader-star", "s"),
         ("reader-label", "l"),
@@ -1498,7 +1499,7 @@ fn toolbar_badges_apart(width: f32, at_least: usize, cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_reader_toolbars_badges_never_overlap_at_1440(cx: &mut TestAppContext) {
     // Every button is on the toolbar at this width.
-    toolbar_badges_apart(1440., 14, cx);
+    toolbar_badges_apart(1440., 15, cx);
 }
 
 #[gpui::test]
