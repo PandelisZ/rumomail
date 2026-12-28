@@ -6,6 +6,26 @@
     <description>Updates for RumoMail</description>
     <language>en</language>
     <item>
+      <title>Version 0.7.1</title>
+      <pubDate>Mon, 28 Dec 2026 22:24:51 GMT</pubDate>
+      <sparkle:version>212</sparkle:version>
+      <sparkle:shortVersionString>0.7.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;RumoMail starts again after updating from an old version.&lt;/strong&gt; If you skipped a few releases, the update could stop RumoMail from opening. Your mail is still there, and this version opens it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Deleting from Spam works for every conversation.&lt;/strong&gt; Some conversations stayed in Spam however often you deleted them, and with an app password the change was made only on your Mac. Now they move to Trash in Gmail too, and Undo puts them back.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Report Spam has a button.&lt;/strong&gt; It sits next to Trash when you read or select mail, and in the right-click and Message menus. The key is still !.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A crash explains itself.&lt;/strong&gt; If RumoMail can&amp;#x27;t start or crashes, a window shows what happened and lets you reopen it or send a report. Nothing is sent unless you send it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Buttons are easier to read with a pink or red accent colour.&lt;/strong&gt; Their text is now white on a deeper shade.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;Install&lt;/h4&gt;
+&lt;p&gt;Download RumoMail-0.7.1.dmg, open it and drag RumoMail to Applications. Requires macOS 13 or later. RumoMail updates itself (Sparkle 2, EdDSA-signed updates).&lt;/p&gt;
+&lt;p&gt;SHA-256:&lt;/p&gt;
+&lt;p&gt;c22357deaaad66df2cecc8d8a1a894973a57082119e6f3d880da19eb517bc4e5  RumoMail-0.7.1.zip d19067556dfabac120ebbc3f5be583a404cab223066c2b711e95954429ae4a13  RumoMail-0.7.1.dmg&lt;/p&gt;</description>
+      <sparkle:fullReleaseNotesLink>https://github.com/PandelisZ/rumomail/releases/tag/v0.7.1</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/PandelisZ/rumomail/releases/download/v0.7.1/RumoMail-0.7.1.zip" length="69124774" type="application/octet-stream" sparkle:edSignature="N6oJnRFhivoluvdctmUentwa5JmlIRhWD/LvsFU8/iMbmhUMYD5uMNroQk6MqHfym1TWGYqHv5kA8o8XxDxmAA==" />
+    </item>
+    <item>
       <title>Version 0.7.0</title>
       <pubDate>Sun, 27 Dec 2026 15:07:06 GMT</pubDate>
       <sparkle:version>197</sparkle:version>
