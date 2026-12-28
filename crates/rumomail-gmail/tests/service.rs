@@ -14,7 +14,7 @@ use rumomail_core::service::MailService;
 use rumomail_core::store::MailStore;
 use rumomail_core::{
     Account, AccountId, Address, BodyBlock, CancelToken, ComposeMode, DraftAttachment, Error,
-    LabelId, MessageId, ServiceEvent, SyncPhase, ThreadKey, Timestamp,
+    LabelId, MessageId, ServiceEvent, SyncPhase, ThreadKey, ThreadSummary, Timestamp,
 };
 use rumomail_gmail::http::{Http, Method, Payload};
 use rumomail_gmail::mock::{
@@ -110,6 +110,20 @@ impl App {
         let account = app.sign_in(EMAIL);
         app.wait_synced(account.id);
         (app, account)
+    }
+
+    /// Put the first message of a conversation in Trash and the others in
+    /// Spam, at the server; synced.
+    fn mixed_thread(&self, account: AccountId, summaries: &[ThreadSummary]) -> Option<String> {
+        let thread = summaries.iter().rfind(|s| s.message_count >= 2)?;
+        let thread = thread.key.thread_id.as_str().to_owned();
+        for (index, message) in self.mock.thread(EMAIL, &thread).iter().enumerate() {
+            let label = if index == 0 { "TRASH" } else { "SPAM" };
+            self.mock
+                .modify_message(EMAIL, &message.id, &[label], &["INBOX"]);
+        }
+        self.service.sync_now(Some(account));
+        Some(thread)
     }
 
     fn inbox(&self, account: AccountId) -> Vec<String> {
@@ -553,6 +567,50 @@ fn actions_apply_instantly_reach_the_server_and_undo() {
     assert!(!app.inbox(id).contains(&target));
     assert!(!thread_ids(app.store.as_ref(), id, "TRASH").contains(&target));
     app.service.undo(&archived).unwrap();
+
+    // One message already in Trash and the rest in Spam: the conversation is
+    // still listed in Spam, and deleting it there takes the rest away.
+    let mixed = app
+        .mixed_thread(id, &summaries)
+        .expect("the seed has a conversation");
+    let spam = || thread_ids(app.store.as_ref(), id, "SPAM").contains(&mixed);
+    assert!(wait_until(WAIT, spam), "listed in Spam");
+    let rest = app
+        .service
+        .apply(&MailAction::Trash {
+            threads: vec![app.key(id, &mixed)],
+        })
+        .unwrap();
+    assert_eq!(rest.affected, 1);
+    assert!(!spam(), "gone from Spam at once");
+    assert!(wait_until(WAIT, || app.outbox_empty()
+        && app
+            .mock
+            .thread(EMAIL, &mixed)
+            .iter()
+            .all(|m| m.has_label("TRASH"))));
+    // Undo puts it back in Spam, not in the Inbox or the archive.
+    app.service.undo(&rest).unwrap();
+    assert!(spam());
+    assert!(wait_until(WAIT, || app.outbox_empty()
+        && app
+            .mock
+            .thread(EMAIL, &mixed)
+            .iter()
+            .all(|m| m.has_label("SPAM") && !m.has_label("INBOX"))));
+    // All of it in Trash: nothing left to do.
+    app.service
+        .apply(&MailAction::Trash {
+            threads: vec![app.key(id, &mixed)],
+        })
+        .unwrap();
+    let again = app
+        .service
+        .apply(&MailAction::Trash {
+            threads: vec![app.key(id, &mixed)],
+        })
+        .unwrap();
+    assert_eq!((again.affected, again.undo.len()), (0, 0));
 
     // Read state over several threads: undo only touches what changed.
     let unread: Vec<&str> = summaries

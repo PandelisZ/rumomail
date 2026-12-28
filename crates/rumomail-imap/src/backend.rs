@@ -1079,9 +1079,12 @@ impl ImapBackend {
             .ok_or_else(|| Error::unsupported("the All Mail folder (it is hidden from IMAP)"))?;
 
         // Out of Trash / Spam first, so the rest applies to the restored
-        // messages too.
+        // messages too. All Mail does not hold Spam, so what goes to Trash
+        // from there is moved here as well.
+        let trash = folders.by_role(Role::Trash).filter(|_| adds(sys::TRASH));
         for (label, role) in [(sys::TRASH, Role::Trash), (sys::SPAM, Role::Junk)] {
-            if !removes(label) || adds(label) {
+            let to_trash = trash.filter(|_| role == Role::Junk);
+            if (!removes(label) && to_trash.is_none()) || adds(label) {
                 continue;
             }
             let Some(folder) = folders.by_role(role) else {
@@ -1090,7 +1093,9 @@ impl ImapBackend {
             self.enter(conn, folders, folder)?;
             let uids = Self::search_numbers(conn, key, numbers)?;
             if !uids.is_empty() {
-                let target = if adds(sys::INBOX) {
+                let target = if let Some(trash) = to_trash {
+                    trash.name.as_str()
+                } else if adds(sys::INBOX) {
                     folders.inbox()
                 } else {
                     all.name.as_str()
@@ -1102,6 +1107,21 @@ impl ImapBackend {
         self.enter(conn, folders, all)?;
         let uids = Self::search_numbers(conn, key, numbers)?;
         if uids.is_empty() {
+            // All of it is in Trash or Spam: read and starred apply there.
+            let changes = Self::flag_changes(delta);
+            for role in [Role::Trash, Role::Junk] {
+                let Some(folder) = folders.by_role(role).filter(|_| !changes.is_empty()) else {
+                    continue;
+                };
+                self.enter(conn, folders, folder)?;
+                let uids = Self::search_numbers(conn, key, numbers)?;
+                if uids.is_empty() {
+                    continue;
+                }
+                for (operation, flags) in &changes {
+                    Self::store(conn, &uids, operation, flags)?;
+                }
+            }
             return Ok(());
         }
         for (operation, flags) in Self::flag_changes(delta) {
